@@ -1,0 +1,26 @@
+filter:
+  and:
+    - from: digest@example.org
+    - subject: Weekly digest
+    - not:
+        subject: Action required
+actions:
+  archive: true
+  labels:
+    - Reading/Newsletters
+tests:
+  - name: File a routine digest
+    messages:
+      - from: digest@example.org
+        subject: Weekly digest for Monday
+    actions:
+      archive: true
+      labels:
+        - Reading/Newsletters
+  - name: Keep requests and unrelated senders visible
+    messages:
+      - from: digest@example.org
+        subject: "Weekly digest: Action required"
+      - from: colleague@example.org
+        subject: Weekly digest for Monday
+    actions: {}

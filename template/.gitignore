@@ -1,0 +1,11 @@
+/.venv/
+/.tools/
+/.gmailctl/
+/local/
+__pycache__/
+*.pyc
+.env
+.env.*
+*credentials*.json
+*client_secret*.json
+*token*.json

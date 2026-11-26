@@ -1,0 +1,31 @@
+python := env_var_or_default("PYTHON", ".venv/bin/python")
+
+_default:
+    @just --list
+
+# Install the pinned Python dependencies in this project.
+setup:
+    python3 -m venv .venv
+    .venv/bin/python -m pip install -r requirements.txt
+
+# Authenticate gmailctl for this project.
+connect: (_mailbox "connect")
+
+# Download the current filters and labels into YAML.
+adopt: (_mailbox "adopt")
+
+# Run the fixtures offline.
+test: (_mailbox "test")
+
+# Test the YAML and show the live diff.
+plan: (_mailbox "plan")
+
+# Test the YAML, review changes, and confirm the apply.
+apply: (_mailbox "apply")
+
+# Update the scaffold from the latest Copier release.
+update:
+    copier update --skip-answered
+
+_mailbox command:
+    {{quote(python)}} scripts/mailbox.py {{quote(command)}}

@@ -1,0 +1,2 @@
+-r template/requirements.txt
+copier==9.19.1

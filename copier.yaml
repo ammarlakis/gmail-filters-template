@@ -1,0 +1,26 @@
+_min_copier_version: "9.19.1"
+_subdirectory: template
+_answers_file: .copier-answers.yml
+_exclude:
+  - ".git"
+  - ".DS_Store"
+  - "~*"
+  - "*.py[co]"
+  - "__pycache__"
+  - ".venv"
+  - ".tools"
+  - ".gmailctl"
+  - "local"
+  - ".env*"
+  - "*credentials*.json"
+  - "*client_secret*.json"
+  - "*token*.json"
+_skip_if_exists:
+  - "rules/**"
+  - "labels.yaml"
+  - "account.yaml"
+
+project_name:
+  type: str
+  default: Gmail Filters
+  help: What should the generated project be called?

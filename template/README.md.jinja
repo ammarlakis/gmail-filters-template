@@ -1,0 +1,94 @@
+# {{ project_name }}
+
+Manage your Gmail filters and labels in Git. Write each rule in YAML, test it
+with example messages, and review changes with gmailctl.
+
+## Connect Gmail
+
+Use Python 3.10+, Git, Just, and gmailctl v0.13.0 on Linux, macOS, or WSL.
+Download the archive for your platform, verify it against the release's
+`checksums.txt`, and place `gmailctl` on PATH or in `.tools/`.
+[gmailctl v0.13.0](https://github.com/mbrt/gmailctl/releases/tag/v0.13.0)
+
+```sh
+just setup
+just test
+just connect
+```
+
+`just test` runs the synthetic examples offline before adoption. `just connect`
+opens gmailctl's interactive setup. Follow its Google Cloud and OAuth steps for
+your Gmail account, including the settings and labels scopes. The project uses
+the ignored `.gmailctl/` directory for credentials and tokens. Set
+`GMAILCTL_CONFIG` to use another directory and `GMAILCTL` to select a binary.
+[gmailctl authentication guide](https://github.com/mbrt/gmailctl/blob/v0.13.0/README.md#setup)
+
+## Adopt your existing filters
+
+In Gmail, open **Settings → Filters and Blocked Addresses**, select all filters,
+and export them to a safe location. The ignored `local/` directory is available
+for keeping a copy. Use the same Gmail account when exporting and connecting.
+
+```sh
+just adopt
+just plan
+```
+
+`just adopt` downloads existing filters and labels. It converts them to one
+file per rule under `rules/` and a nested tree in `labels.yaml`. It writes the
+YAML only after comparing the converted configuration against Gmail and finding
+an empty diff. It also works with an empty mailbox. Native filters that gmailctl
+reports as ignored stay in Gmail. Review those warnings against your export.
+If gmailctl cannot download the account or verify the diff, adoption stops.
+Some imported search expressions need review in Gmail because the offline
+matcher cannot evaluate them.
+
+Create a private Git repository for the generated project and commit the
+adopted YAML and `.copier-answers.yml` so you can review later changes.
+
+## Add and apply rules
+
+Use [the example rule](examples/rules/weekly-digest.yaml) as a starting point.
+Save each active rule under `rules/` with `filter`, `actions`, and optional
+`tests`. Add examples that should match and examples that should stay visible.
+The fixture's expected actions include the combined effect of all matching rules.
+
+Declare Gmail labels in `labels.yaml`. Nesting represents slashes in the label
+name. This defines `Reading` and `Reading/Newsletters`.
+
+```yaml
+Reading:
+  Newsletters:
+```
+
+Set `_label: false` on a grouping node to turn off the parent label. Use
+`_color` with `background` and `text` fields for a Gmail label color. Set
+optional export author metadata in `account.yaml` under `author`.
+
+```sh
+just test
+just plan
+just apply
+```
+
+Each command builds and tests a temporary Jsonnet file. Review the live diff
+before confirming `just apply`. Gmailctl reconciles the full filter set, so
+deleting a rule can remove a filter and edits in Gmail can appear as drift.
+Reconcile any surprising removal in YAML before proceeding. Remove custom labels
+through Gmail settings if you want to remove them from existing messages.
+
+## Update from the template
+
+Commit your generated project and start with a clean working tree. Keep
+`.copier-answers.yml` in Git so Copier can find your source and version.
+
+```sh
+just update
+git diff
+just test
+just plan
+```
+
+Resolve any conflicts in customized scaffold files and verify the plan before
+committing the update. Your account configuration, nested labels and rule files
+belong to the generated project.
