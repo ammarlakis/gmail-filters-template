@@ -43,20 +43,25 @@ test checks that user rules, labels, and account settings survive a tagged updat
 
 ## Cut a release
 
-1. Merge the template changes after CI passes and run `just test` on a clean
-   checkout of the default branch.
-2. Tag the commit with a new `vMAJOR.MINOR.PATCH` version and push that tag.
-   Use `v1.0.0` for the first release.
+Install git-cliff and start from a clean checkout of the default branch.
+Use Conventional Commits so git-cliff can group changes in the changelog.
 
-   ```sh
-   git tag -a v1.0.0 -m "Gmail Filters Template v1.0.0"
-   git push origin v1.0.0
-   ```
+```sh
+just changelog
+just test
+```
 
-3. The tag workflow reruns the validation suite and creates the GitHub Release
-   with generated notes when it passes. Confirm the release and run a fresh
-   `copier copy --vcs-ref v1.0.0` with the hosted URL. For later versions, use the
-   corresponding tag in the commands.
+Choose the next `vMAJOR.MINOR.PATCH` version, tag the tested commit, and push
+the commit and tag together.
+
+```sh
+git tag -a v1.1.0 -m "Gmail Filters Template v1.1.0"
+git push --atomic origin main v1.1.0
+```
+
+The tag workflow reruns the validation suite, then uses git-cliff to generate
+the GitHub Release notes for that tag. Confirm the release with a fresh
+`copier copy --vcs-ref` using the published tag and repository URL.
 
 Copier uses Git tags for updates. Keep published tags stable and cut a new
 version for fixes. [Copier updating guide](https://copier.readthedocs.io/en/stable/updating/)

@@ -6,3 +6,7 @@ _default:
 # Test a fresh copy, mailbox adoption, and upgrades between Git tags.
 test:
     {{quote(python)}} -m unittest discover -s tests -v
+
+# Show the changelog from Git history, including unreleased changes.
+changelog:
+    git cliff --offline
